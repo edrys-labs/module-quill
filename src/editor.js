@@ -2,9 +2,20 @@ import Quill from 'quill'
 import QuillCursors from 'quill-cursors'
 import { QuillBinding } from 'y-quill'
 import katex from 'katex'
+import { TEXTS, t } from './i18n.js'
 
 // Quill's formula format looks KaTeX up on window
 window.katex = katex
+
+// Quill's snow theme writes these texts with CSS `content`: editor.css reads
+// them from these variables
+function drawThemeTexts() {
+  const style = document.documentElement.style
+  const keys = ['visitUrl', 'edit', 'remove', 'save', 'enterLink', 'enterFormula', 'enterVideo',
+    'normal', 'small', 'large', 'huge', 'sansSerif', 'serif', 'monospace']
+  for (const key of keys) style.setProperty(`--t-${key}`, JSON.stringify(t(key)))
+  for (let n = 1; n <= 6; n++) style.setProperty(`--t-heading${n}`, JSON.stringify(t('heading', { n })))
+}
 
 // Every boolean is opt-in: the settings form saves unticked boxes as false
 const DEFAULTS = {
@@ -74,24 +85,28 @@ const stateKey = (cfg) =>
   cfg.editorId ? `quill-text-${cfg.editorId}` : 'quill-text'
 
 const status = document.getElementById('status')
+// the status line's text, drawn again when the language changes
+let statusText = () => t('loading')
+const drawStatus = () => (status.textContent = statusText())
 
 function showError(error) {
   console.error('Editor initialization error:', error)
   status.classList.add('error')
   status.setAttribute('role', 'alert')
-  status.textContent =
-    `Could not start the editor: ${error?.message || error}. ` +
-    'Reload the page; if this keeps happening, check the module URL in the class settings.'
+  statusText = () => t('startError', { error: error?.message || error })
+  drawStatus()
   status.hidden = false
 }
 
-// A short message above the toolbar that goes away by itself
+// A short message above the toolbar that goes away by itself; text() gives it
+// in the current language
 let noticeTimer
-function notify(message) {
+function notify(text) {
   clearTimeout(noticeTimer)
   status.className = 'notice'
   status.setAttribute('role', 'status')
-  status.textContent = message
+  statusText = text
+  drawStatus()
   status.hidden = false
   noticeTimer = setTimeout(() => (status.hidden = true), 8000)
 }
@@ -115,7 +130,7 @@ function registerSafeVideo() {
         node.setAttribute(
           'srcdoc',
           '<p style="font: 14px system-ui, sans-serif; color: #888">' +
-            'Video blocked: only YouTube and Vimeo videos can be embedded.</p>'
+            t('videoBlocked') + '</p>'
         )
       } else {
         node.setAttribute(
@@ -158,7 +173,7 @@ const readDataUrl = (file) =>
  */
 async function shrinkImage(file, maxBytes) {
   const bitmap = await createImageBitmap(file).catch(() => {
-    throw new Error(`"${file.name}" could not be read as an image`)
+    throw new Error(t('unreadable', { name: file.name }))
   })
   const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height))
   if (scale === 1 && file.size <= maxBytes) {
@@ -180,9 +195,7 @@ async function shrinkImage(file, maxBytes) {
     const url = canvas.toDataURL('image/jpeg', quality)
     if (dataUrlBytes(url) <= maxBytes) return url
   }
-  throw new Error(
-    `"${file.name}" is too large even after scaling it down (limit ${maxBytes / 1024} KB)`
-  )
+  throw new Error(t('tooLarge', { name: file.name, kb: maxBytes / 1024 }))
 }
 
 /** Quill uploader handler (toolbar button, paste and drop): shrink, then insert. */
@@ -196,7 +209,7 @@ function imageUploader(cfg) {
         const url = await shrinkImage(file, maxBytes)
         this.quill.insertEmbed(index++, 'image', url, 'user')
       } catch (error) {
-        notify(`Image not added: ${error.message}.`)
+        notify(() => t('imageNotAdded', { error: error.message }))
       }
     }
     this.quill.setSelection(index, 'silent')
@@ -305,7 +318,7 @@ function bindLocal(editor, key) {
     try {
       Edrys.setItem(storageKey, JSON.stringify(editor.getContents()))
     } catch (error) {
-      notify(`Could not save your copy in this browser: ${error.message}.`)
+      notify(() => t('saveFailed', { error: error.message }))
     }
   }
   let timer
@@ -318,37 +331,11 @@ function bindLocal(editor, key) {
 
 const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+'
 
-// Hover text (and screen-reader label) per toolbar control: Quill only sets
-// terse aria-labels such as "list: ordered". Keys: format, or format:value.
-const TOOL_LABELS = {
-  bold: `Bold (${SHORTCUT}B)`,
-  italic: `Italic (${SHORTCUT}I)`,
-  underline: `Underline (${SHORTCUT}U)`,
-  strike: 'Strikethrough',
-  blockquote: 'Quote',
-  'code-block': 'Code block',
-  link: `Link (${SHORTCUT}K)`,
-  image: 'Image',
-  video: 'Video (YouTube or Vimeo)',
-  formula: 'Formula (LaTeX)',
-  'header:1': 'Heading 1',
-  'header:2': 'Heading 2',
-  'list:ordered': 'Numbered list',
-  'list:bullet': 'Bulleted list',
-  'list:check': 'Checklist',
-  'script:sub': 'Subscript',
-  'script:super': 'Superscript',
-  'indent:-1': 'Decrease indent',
-  'indent:+1': 'Increase indent',
-  'direction:rtl': 'Right-to-left text',
-  clean: 'Clear formatting',
-  size: 'Text size',
-  header: 'Heading',
-  color: 'Text colour',
-  background: 'Highlight colour',
-  font: 'Font',
-  align: 'Alignment',
-}
+// Hover text (and screen-reader label) per toolbar control, from TEXTS: Quill
+// only sets terse aria-labels such as "list: ordered". These add a shortcut.
+const TOOL_SHORTCUTS = { bold: 'B', italic: 'I', underline: 'U', link: 'K' }
+const toolLabel = (key) =>
+  TEXTS.en[key] && t(key) + (TOOL_SHORTCUTS[key] ? ` (${SHORTCUT}${TOOL_SHORTCUTS[key]})` : '')
 
 function labelToolbar(editor) {
   const toolbar = editor.getModule('toolbar').container
@@ -362,33 +349,38 @@ function labelToolbar(editor) {
   for (const button of toolbar.querySelectorAll('button')) {
     const format = formatOf(button)
     const value = button.value
-    label(button, TOOL_LABELS[value ? `${format}:${value}` : format] || TOOL_LABELS[format])
+    label(button, toolLabel(value ? `${format}:${value}` : format) || toolLabel(format))
   }
   // pickers (size, heading, colours, font, alignment): label their opener
   for (const picker of toolbar.querySelectorAll('.ql-picker')) {
-    label(picker.querySelector('.ql-picker-label'), TOOL_LABELS[formatOf(picker)])
+    label(picker.querySelector('.ql-picker-label'), toolLabel(formatOf(picker)))
   }
 }
 
-/** "shared" / "local only" at the end of the toolbar. */
+/** "shared" / "local only" at the end of the toolbar; returns what draws its text. */
 function showSyncBadge(editor, sync) {
   const group = document.createElement('span')
   group.className = 'ql-formats sync'
   const badge = document.createElement('span')
   badge.className = sync ? 'edrys-pill ok' : 'edrys-pill'
-  badge.textContent = sync ? 'shared' : 'local only'
-  badge.title = sync
-    ? 'Shared: everyone in this room edits this document'
-    : 'Local only: your own copy, kept in this browser'
+  const draw = () => {
+    badge.textContent = sync ? t('shared') : t('local')
+    badge.title = sync ? t('sharedTitle') : t('localTitle')
+  }
+  draw()
   group.append(badge)
   editor.getModule('toolbar').container.append(group)
+  return draw
 }
+
+// draws the editor's texts again; set once the editor exists
+let redrawEditor = () => {}
 
 async function initializeEditor() {
   // onReady only fires inside an Edrys classroom
   const slow = setTimeout(() => {
-    status.textContent =
-      'Still waiting for the classroom to connect… This editor only works inside Edrys.'
+    statusText = () => t('slow')
+    drawStatus()
   }, 10_000)
 
   try {
@@ -419,19 +411,21 @@ async function initializeEditor() {
       },
       theme: 'snow',
       readOnly,
-      placeholder:
-        cfg.placeholder ||
-        (readOnly
-          ? 'Nothing here yet.'
-          : sync
-            ? 'Start collaborating...'
-            : 'Start writing...'),
     })
+    // the teacher's placeholder is shown as written
+    const placeholder = () =>
+      cfg.placeholder || t(readOnly ? 'nothingHere' : sync ? 'startCollaborating' : 'startWriting')
+    editor.root.dataset.placeholder = placeholder()
 
     // Read-only users never use the toolbar: hide it rather than show dead buttons
     if (readOnly) editor.getModule('toolbar').container.hidden = true
     labelToolbar(editor)
-    showSyncBadge(editor, sync)
+    const drawSyncBadge = showSyncBadge(editor, sync)
+    redrawEditor = () => {
+      labelToolbar(editor)
+      drawSyncBadge()
+      editor.root.dataset.placeholder = placeholder()
+    }
 
     if (sync) bindShared(editor, STATE_KEY, joinCursors(editor, STATE_KEY))
     else bindLocal(editor, STATE_KEY)
@@ -445,5 +439,12 @@ async function initializeEditor() {
     showError(error)
   }
 }
+
+drawThemeTexts()
+window.Edrys?.onLanguage?.(() => {
+  drawStatus()
+  drawThemeTexts()
+  redrawEditor()
+})
 
 initializeEditor()

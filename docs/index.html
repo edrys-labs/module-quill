@@ -1,35 +1,84 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Quill Editor</title><meta name="description" content="A collaborative rich text editor, which can upload multimedia content too.<br/>For more information visit: <a href='https://github.com/edrys-labs/module-quill' target='_blank'>https://github.com/edrys-labs/module-quill</a>"><meta name="show-in" content="*"><meta name="module-config" content="{
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Quill Editor</title><meta name="description" content="A collaborative rich text editor, which can upload multimedia content too.<br/>For more information visit: <a href='https://github.com/edrys-labs/module-quill' target='_blank'>https://github.com/edrys-labs/module-quill</a>"><meta name="description" lang="de" content="Ein gemeinsamer Rich-Text-Editor, in den man auch Bilder und Videos einfügen kann.<br/>Mehr Informationen: <a href='https://github.com/edrys-labs/module-quill' target='_blank'>https://github.com/edrys-labs/module-quill</a>"><meta name="description" lang="uk" content="Спільний редактор форматованого тексту, у який можна додавати й мультимедіа.<br/>Докладніше: <a href='https://github.com/edrys-labs/module-quill' target='_blank'>https://github.com/edrys-labs/module-quill</a>"><meta name="description" lang="ar" content="محرر نصوص منسقة تعاوني، يمكن رفع محتوى الوسائط المتعددة إليه أيضًا.<br/>لمزيد من المعلومات: <a href='https://github.com/edrys-labs/module-quill' target='_blank'>https://github.com/edrys-labs/module-quill</a>"><meta name="description" lang="es" content="Un editor de texto enriquecido colaborativo, que también permite subir contenido multimedia.<br/>Más información: <a href='https://github.com/edrys-labs/module-quill' target='_blank'>https://github.com/edrys-labs/module-quill</a>"><meta name="show-in" content="*"><meta name="module-config" content="{
         'config': {
           'editorId': {
             'type': 'text',
-            'hint': 'Give each Quill module in a room its own id to keep their documents apart. Leave empty for the shared default document.'
+            'label': { 'en': 'Editor ID', 'de': 'Editor-ID', 'uk': 'ID редактора', 'ar': 'معرّف المحرر', 'es': 'ID del editor' },
+            'hint': {
+              'en': 'Give each Quill module in a room its own id to keep their documents apart. Leave empty for the shared default document.',
+              'de': 'Gib jedem Quill-Modul in einem Raum eine eigene ID, damit ihre Dokumente getrennt bleiben. Leer lassen für das gemeinsame Standarddokument.',
+              'uk': 'Дайте кожному модулю Quill у кімнаті власний ID, щоб їхні документи не змішувалися. Залиште порожнім для спільного документа за замовчуванням.',
+              'ar': 'أعطِ كل وحدة Quill في الغرفة معرّفًا خاصًا بها لإبقاء مستنداتها منفصلة. اتركه فارغًا للمستند المشترك الافتراضي.',
+              'es': 'Da a cada módulo Quill de una sala su propio ID para mantener separados sus documentos. Déjalo vacío para el documento compartido predeterminado.'
+            }
           },
           'synchronize': {
             'type': 'boolean',
-            'hint': 'Share one document across all peers in the room, with live cursors; otherwise each person edits their own copy, kept in their browser'
+            'label': { 'en': 'Synchronize', 'de': 'Synchronisieren', 'uk': 'Синхронізувати', 'ar': 'مزامنة', 'es': 'Sincronizar' },
+            'hint': {
+              'en': 'Share one document across all peers in the room, with live cursors; otherwise each person edits their own copy, kept in their browser',
+              'de': 'Ein gemeinsames Dokument für alle im Raum, mit Live-Cursorn; sonst bearbeitet jede Person ihre eigene Kopie, gespeichert im eigenen Browser',
+              'uk': 'Один спільний документ для всіх у кімнаті, з курсорами в реальному часі; інакше кожен редагує власну копію, збережену у своєму браузері',
+              'ar': 'مستند واحد مشترك لكل من في الغرفة، مع مؤشرات مباشرة؛ وإلا يحرر كل شخص نسخته الخاصة المحفوظة في متصفحه',
+              'es': 'Un documento compartido por todos en la sala, con cursores en vivo; si no, cada persona edita su propia copia, guardada en su navegador'
+            }
           },
           'placeholder': {
             'type': 'text',
-            'hint': 'Shown while the document is empty'
+            'label': { 'en': 'Placeholder', 'de': 'Platzhalter', 'uk': 'Підказка в порожньому полі', 'ar': 'نص العنصر النائب', 'es': 'Texto de ejemplo' },
+            'hint': {
+              'en': 'Shown while the document is empty',
+              'de': 'Wird angezeigt, solange das Dokument leer ist',
+              'uk': 'Показується, поки документ порожній',
+              'ar': 'يظهر ما دام المستند فارغًا',
+              'es': 'Se muestra mientras el documento está vacío'
+            }
           },
           'toolbar': {
             'type': 'radio-button',
             'options': ['full', 'basic'],
-            'hint': 'basic: text styles, headings, lists, links, images and formulas'
+            'label': { 'en': 'Toolbar', 'de': 'Werkzeugleiste', 'uk': 'Панель інструментів', 'ar': 'شريط الأدوات', 'es': 'Barra de herramientas' },
+            'hint': {
+              'en': 'basic: text styles, headings, lists, links, images and formulas',
+              'de': 'basic: Textstile, Überschriften, Listen, Links, Bilder und Formeln',
+              'uk': 'basic: стилі тексту, заголовки, списки, посилання, зображення та формули',
+              'ar': 'basic: أنماط النص والعناوين والقوائم والروابط والصور والصيغ',
+              'es': 'basic: estilos de texto, títulos, listas, enlaces, imágenes y fórmulas'
+            }
           },
           'maxImageKB': {
             'type': 'number',
-            'hint': 'Largest image (in KB) that can be added; bigger ones are scaled down first. Images are stored in the shared document, so keep this small. Default: 500.'
+            'label': { 'en': 'Max. image size (KB)', 'de': 'Max. Bildgröße (KB)', 'uk': 'Макс. розмір зображення (КБ)', 'ar': 'أقصى حجم للصورة (كيلوبايت)', 'es': 'Tamaño máx. de imagen (KB)' },
+            'hint': {
+              'en': 'Largest image (in KB) that can be added; bigger ones are scaled down first. Images are stored in the shared document, so keep this small. Default: 500.',
+              'de': 'Größtes Bild (in KB), das eingefügt werden kann; größere werden zuerst verkleinert. Bilder werden im gemeinsamen Dokument gespeichert, also klein halten. Standard: 500.',
+              'uk': 'Найбільше зображення (у КБ), яке можна додати; більші спершу зменшуються. Зображення зберігаються в спільному документі, тож тримайте значення малим. За замовчуванням: 500.',
+              'ar': 'أكبر صورة (بالكيلوبايت) يمكن إضافتها؛ تُصغَّر الأكبر منها أولًا. تُحفظ الصور في المستند المشترك، لذا أبقِ القيمة صغيرة. الافتراضي: 500.',
+              'es': 'Imagen más grande (en KB) que se puede añadir; las mayores se reducen antes. Las imágenes se guardan en el documento compartido, así que mantén este valor bajo. Predeterminado: 500.'
+            }
           },
           'blockRemoteImages': {
             'type': 'boolean',
-            'hint': 'Only show images uploaded into the document, not images linked from other websites (which can see who views them).'
+            'label': { 'en': 'Block remote images', 'de': 'Externe Bilder blockieren', 'uk': 'Блокувати зовнішні зображення', 'ar': 'حظر الصور الخارجية', 'es': 'Bloquear imágenes externas' },
+            'hint': {
+              'en': 'Only show images uploaded into the document, not images linked from other websites (which can see who views them).',
+              'de': 'Nur Bilder anzeigen, die ins Dokument hochgeladen wurden, keine von anderen Websites verlinkten Bilder (die sehen können, wer sie ansieht).',
+              'uk': 'Показувати лише зображення, завантажені в документ, а не посилання на зображення з інших сайтів (які можуть бачити, хто їх переглядає).',
+              'ar': 'عرض الصور المرفوعة إلى المستند فقط، وليس الصور المرتبطة من مواقع أخرى (التي يمكنها معرفة من يشاهدها).',
+              'es': 'Mostrar solo las imágenes subidas al documento, no las enlazadas desde otros sitios web (que pueden ver quién las mira).'
+            }
           }
         },
         'studentConfig': {
           'readOnly': {
             'type': 'boolean',
-            'hint': 'Students can read the shared document but not edit it (use with synchronize)'
+            'label': { 'en': 'Read only', 'de': 'Nur lesen', 'uk': 'Лише читання', 'ar': 'للقراءة فقط', 'es': 'Solo lectura' },
+            'hint': {
+              'en': 'Students can read the shared document but not edit it (use with synchronize)',
+              'de': 'Studierende können das gemeinsame Dokument lesen, aber nicht bearbeiten (zusammen mit synchronize verwenden)',
+              'uk': 'Студенти можуть читати спільний документ, але не редагувати (використовуйте разом із synchronize)',
+              'ar': 'يمكن للطلاب قراءة المستند المشترك دون تعديله (استخدمه مع synchronize)',
+              'es': 'Los estudiantes pueden leer el documento compartido pero no editarlo (úsalo con synchronize)'
+            }
           }
         }
-      }"><script src="https://edrys-labs.github.io/module/edrys.js"></script><link rel="stylesheet" href="https://edrys-labs.github.io/module/vendor/water.min.css"><link rel="stylesheet" href="https://edrys-labs.github.io/module/edrys-module.css"><link rel="stylesheet" href="index.e81acfab.css"><link rel="stylesheet" href="index.d7b2906f.css"><link rel="stylesheet" href="index.91244a2e.css"></head><body> <p id="status" role="status">Loading editor…</p> <div id="editor-container"></div> <script type="module" src="index.5a385bd0.js"></script> </body></html>
+      }"><script src="https://edrys-labs.github.io/module/edrys.js"></script><link rel="stylesheet" href="https://edrys-labs.github.io/module/vendor/water.min.css"><link rel="stylesheet" href="https://edrys-labs.github.io/module/edrys-module.css"><link rel="stylesheet" href="index.e81acfab.css"><link rel="stylesheet" href="index.d7b2906f.css"><link rel="stylesheet" href="index.31254159.css"></head><body> <p id="status" role="status">Loading editor…</p> <div id="editor-container"></div> <script type="module" src="index.3f210636.js"></script> </body></html>
